@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="es-ES">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Rubi · EasyLandX</title>
+<meta name="description" content="Rubi, el gato naranja de EasyLandX: te cuenta cómo funcionan las páginas web y apps para tu negocio, te enseña ejemplos y te ayuda a pedir tu maqueta de cortesía.">
+<meta name="theme-color" content="#F4FF3D">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Rubi">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,700;9..144,800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff7a8;--bg2:#ffe3b8;--card:#fffefa;--ink:#33200f;--dim:#7a5c3c;--or:#f58a1f;--or2:#ffe1c2;--line:#f0dcc0;--blue:#2f6bff;--green:#128c4a;--cream:#fff1d9}
+*{box-sizing:border-box;margin:0;padding:0}[hidden]{display:none!important}
+html[lang^="en"] [data-l="es"],html:not([lang^="en"]) [data-l="en"]{display:none}
+body{font:400 15px/1.55 Figtree,system-ui,sans-serif;color:var(--ink);height:100dvh;display:flex;flex-direction:column;gap:14px;
+ background:linear-gradient(160deg,var(--bg) 0%,var(--bg2) 100%);
+ padding:max(22px,env(safe-area-inset-top)) max(28px,env(safe-area-inset-right)) max(22px,env(safe-area-inset-bottom)) max(28px,env(safe-area-inset-left))}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--card);border-radius:14px;padding:9px 14px;font-weight:600}
+button:hover{border-color:var(--or)}button:disabled{opacity:.5;cursor:wait}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+h1,h2,h3{font-family:Fraunces,Georgia,serif}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px;flex:none}
+.logo{display:inline-flex;align-items:center;gap:8px;text-decoration:none;color:inherit;font:800 24px/1 Fraunces,Georgia,serif}
+.logo b{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:var(--ink);color:#F4FF3D;font-size:20px}
+.right{display:flex;align-items:center;gap:10px}
+.lang{display:inline-flex;gap:3px;padding:3px;border-radius:999px;background:var(--card)}
+.lang button{padding:3px 10px;border-radius:999px;border:0;font-size:12px;background:transparent}
+.lang button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.round{width:36px;height:36px;padding:0;display:grid;place-items:center;border-radius:50%;text-decoration:none;color:#fff;background:var(--green);border:0}
+.round svg{width:20px;height:20px}
+main{flex:1;min-height:0;display:grid;grid-template-columns:290px minmax(0,1fr);gap:18px}
+.box{background:var(--card);border-radius:28px;min-height:0;box-shadow:0 12px 34px #8a4b0f1f}
+#host{display:flex;flex-direction:column;align-items:center;text-align:center;padding:22px 18px;gap:12px;overflow:auto}
+.stage{width:100%;max-width:210px;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 50% 35%,#fff 0,#ffd9a8 80%);flex:none;cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation;position:relative}
+.stage svg{width:100%;height:100%;display:block;border-radius:50%}
+.stage.purr svg{animation:purr .12s linear 6}
+@keyframes purr{25%{transform:translateX(1.5px)}75%{transform:translateX(-1.5px)}}
+.talking .stage{animation:ring 1.4s infinite}
+@keyframes ring{0%{box-shadow:0 0 0 0 #f58a1f66}100%{box-shadow:0 0 0 18px #f58a1f00}}
+#head{transform-origin:120px 200px;animation:idle 7s ease-in-out infinite}
+@keyframes idle{25%{transform:rotate(1.8deg)}75%{transform:rotate(-1.8deg)}}
+.eye{transform-box:fill-box;transform-origin:center;animation:blink 5s infinite}
+@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.08)}}
+.ear{transform-box:fill-box;transform-origin:50% 100%;animation:twitch 6s infinite}.ear.r{animation-delay:2.2s}
+@keyframes twitch{0%,86%,94%,100%{transform:rotate(0)}90%{transform:rotate(-8deg)}}
+#tail{transform-box:fill-box;transform-origin:0 100%;animation:tail 3.2s ease-in-out infinite}
+@keyframes tail{50%{transform:rotate(14deg)}}
+#mouth{transform-box:fill-box;transform-origin:center top;transition:transform .08s}
+#host>*{flex:none}#host h1{font-size:34px;line-height:1}
+#state{font-size:13px;color:var(--dim);min-height:20px}
+#caption{font-size:13.5px;background:var(--cream);border-radius:16px;padding:10px 12px;width:100%;min-height:64px}
+.voice{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.voice button{font-size:13px;padding:6px 12px}
+#vbtn[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+.cta{display:flex;flex-direction:column;gap:7px;width:100%}
+.cta a{display:block;text-decoration:none;text-align:center;padding:9px 12px;border-radius:14px;font-weight:700;font-size:13.5px;background:var(--or);color:#2a1503}
+.cta a.alt{background:var(--card);border:1px solid var(--line);color:var(--ink)}
+.cta a.wa{background:var(--green);color:#fff}
+#chat{display:flex;flex-direction:column;overflow:hidden}
+#log{flex:1;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:14px}
+.me{align-self:flex-end;background:var(--ink);color:#fff;padding:9px 15px;border-radius:20px 20px 4px 20px;max-width:85%;overflow-wrap:anywhere}
+.bot{align-self:flex-start;max-width:92%;background:var(--cream);border-radius:20px 20px 20px 4px;padding:11px 15px;overflow-wrap:anywhere}
+.bot p{margin-bottom:8px}.bot p:last-of-type{margin-bottom:2px}
+.acts{margin-top:8px;display:flex;flex-wrap:wrap;gap:6px}
+.acts a{font-size:12.5px;font-weight:700;text-decoration:none;padding:5px 12px;border-radius:99px;background:var(--or);color:#2a1503}
+.acts a.wa{background:var(--green);color:#fff}
+.dots span{display:inline-block;width:7px;height:7px;margin-right:4px;border-radius:50%;background:var(--or);animation:dot 1.2s infinite}
+.dots span:nth-child(2){animation-delay:.2s}.dots span:nth-child(3){animation-delay:.4s}
+@keyframes dot{0%,80%,100%{opacity:.25}40%{opacity:1}}
+#qs{display:flex;gap:7px;flex-wrap:wrap;padding:0 16px 10px}
+#qs button{font-size:13px;padding:6px 12px;border-radius:999px;background:var(--or2);border-color:#f3c999}
+form{display:flex;gap:8px;padding:14px;border-top:1px solid var(--line)}
+form input{flex:1;min-width:0;border:1px solid var(--line);background:#fff8ea;border-radius:16px;padding:12px 15px}
+.go{background:var(--or);border-color:var(--or);color:#2a1503}
+#mic.on{background:var(--or2);border-color:var(--or);animation:mic 1.4s infinite}
+@keyframes mic{0%{box-shadow:0 0 0 0 #f58a1f66}100%{box-shadow:0 0 0 10px #f58a1f00}}
+footer{flex:none;text-align:center;font-size:11.5px;color:var(--dim)}
+footer a{color:var(--ink)}
+@media(max-width:860px){
+ body{padding:max(14px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));gap:10px}
+ .logo{font-size:21px}.logo b{width:28px;height:28px;font-size:16px}.round{width:32px;height:32px}
+ main{display:flex;flex-direction:column;gap:10px;overflow:hidden}
+ #host{display:grid;grid-template-columns:76px 1fr;text-align:left;padding:10px 14px;gap:2px 12px;flex:none;overflow:visible}
+ .stage{grid-row:span 3;width:76px;align-self:center}
+ #host h1{font-size:22px}#caption{grid-column:1/-1;min-height:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;padding:7px 10px;font-size:12.5px}
+ .voice{grid-column:1/-1;justify-content:flex-start}.cta{display:none}
+ #chat{flex:1}#log{padding:14px}
+ #qs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}#qs button{flex:none;white-space:nowrap;font-size:12px;padding:5px 10px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <a class="logo" href="https://easylandx.github.io/app/" target="_blank" rel="noopener"><b>E</b>Rubi</a>
+  <div class="right">
+    <div class="lang" role="group" aria-label="Idioma / Language"><button type="button" data-u="es">ES</button><button type="button" data-u="en">EN</button></div>
+    <a class="round" id="waBtn" target="_blank" rel="noopener" aria-label="WhatsApp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.6-1.2A9 9 0 1 0 12 3z"/><path d="M9 8.5c.2 2.6 2.8 5.2 6 6l1.2-1.4-1.9-1-.9.8c-1-.4-1.9-1.3-2.3-2.3l.8-.9-1-1.9z" fill="currentColor" stroke="none"/></svg></a>
+  </div>
+</header>
+<main>
+  <section id="host" class="box">
+    <div class="stage" id="stage" role="button" tabindex="0" aria-label="Rubi">
+      <svg viewBox="0 0 240 240" aria-hidden="true">
+        <path id="tail" d="M176 214c40-6 52-44 30-72-6-8-14-4-9 4 14 22 6 46-24 52z" fill="#f58a1f"/>
+        <path d="M176 214c40-6 52-44 30-72" fill="none" stroke="#c96a0c" stroke-width="5" stroke-dasharray="6 9" stroke-linecap="round" opacity=".55"/>
+        <path d="M58 240c0-46 26-64 62-64s62 18 62 64z" fill="#f58a1f"/>
+        <path d="M96 240c2-28 10-40 24-40s22 12 24 40z" fill="#fff3e2"/>
+        <g id="head">
+          <path class="ear" d="M64 98 56 50l40 22z" fill="#f58a1f"/><path d="M68 88 64 62l22 12z" fill="#ffb3a6"/>
+          <path class="ear r" d="M176 98l8-48-40 22z" fill="#f58a1f"/><path d="M172 88l4-26-22 12z" fill="#ffb3a6"/>
+          <ellipse cx="120" cy="118" rx="64" ry="58" fill="#f58a1f"/>
+          <path d="M120 62v22M104 66l4 18M136 66l-4 18" stroke="#c96a0c" stroke-width="5" stroke-linecap="round"/>
+          <path d="M58 120h14M58 134h12M182 120h-14M182 134h-12" stroke="#c96a0c" stroke-width="4" stroke-linecap="round"/>
+          <ellipse cx="120" cy="144" rx="30" ry="22" fill="#fff3e2"/>
+          <g class="eye"><ellipse cx="95" cy="114" rx="11" ry="13" fill="#fff"/><ellipse cx="95" cy="116" rx="7" ry="10" fill="#4fb35a"/><ellipse cx="95" cy="116" rx="3" ry="8" fill="#1d1208"/><circle cx="92" cy="111" r="2.5" fill="#fff"/></g>
+          <g class="eye"><ellipse cx="145" cy="114" rx="11" ry="13" fill="#fff"/><ellipse cx="145" cy="116" rx="7" ry="10" fill="#4fb35a"/><ellipse cx="145" cy="116" rx="3" ry="8" fill="#1d1208"/><circle cx="142" cy="111" r="2.5" fill="#fff"/></g>
+          <path d="M112 134h16l-8 9z" fill="#ff8fa0"/>
+          <path d="M120 143v4" stroke="#6b3a14" stroke-width="2.4" stroke-linecap="round"/>
+          <path id="smile" d="M108 148q6 7 12 0q6 7 12 0" fill="none" stroke="#6b3a14" stroke-width="2.6" stroke-linecap="round"/>
+          <ellipse id="mouth" cx="120" cy="153" rx="7" ry="6" fill="#7a2c2c" opacity="0" />
+          <path d="M70 140l-30-6M70 148l-32 6M170 140l30-6M170 148l32 6" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".9"/>
+        </g>
+      </svg>
+    </div>
+    <h1>Rubi</h1>
+    <div id="state" aria-live="polite"></div>
+    <div id="caption"></div>
+    <div class="voice">
+      <button type="button" id="vbtn" aria-pressed="true"></button>
+      <button type="button" id="hush"></button>
+      <button type="button" id="replay"></button>
+    </div>
+    <div class="cta" id="cta"></div>
+  </section>
+  <section id="chat" class="box">
+    <div id="log" aria-live="polite"></div>
+    <div id="qs"></div>
+    <form id="f" autocomplete="off">
+      <button type="button" id="mic" aria-label="Micrófono / Microphone" aria-pressed="false">🎤</button>
+      <input id="q" type="text" enterkeyhint="send" maxlength="500">
+      <button class="go" id="send" type="submit"></button>
+    </form>
+  </section>
+</main>
+<footer id="foot"></footer>
+
+<script>
+"use strict";
+const API="https://rubi.paniaguai.workers.dev"; // Worker de Rubi (rubi-worker.js): cambia por tu URL
+const SITE="https://easylandx.github.io";
+const WA_NUM="34609204298";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const store={get(k,d){try{return localStorage.getItem("rubi-"+k)??d}catch{return d}},set(k,v){try{localStorage.setItem("rubi-"+k,v)}catch{}}};
+
+const T={
+es:{idle:"Aquí contigo",speaking:"Hablando…",thinking:"Pensando…",listening:"Te escucho…",
+ caption:"Soy Rubi, el gato de EasyLandX. Te cuento cómo conseguir tu web y tu app y te enseño ejemplos de tu sector.",
+ ph:"Escríbele a Rubi…",send:"Enviar",vOn:"🔊 Voz activada",vOff:"🔈 Activar voz",hush:"⏹ Callar",replay:"↻ Repetir",
+ welcome:"¡Miau! Soy Rubi, el gato naranja de EasyLandX. Hacemos tu página web y tu app a medida, juntas. Cuéntame, ¿a qué se dedica tu negocio?",
+ err:"Vaya, no consigo conectar ahora mismo. Puedes escribirnos por WhatsApp y te atendemos enseguida.",
+ waText:"¡Hola! Me gustaría recibir una maqueta de cortesía para mi negocio.",
+ ctaSample:"💬 Pedir maqueta de cortesía",ctaEx:"👀 Ver ejemplos",ctaOffer:"🔥 Oferta: web + app",ctaBuy:"🛒 Comprar con 50% (EASYX)",
+ qs:["¿Qué hace EasyLandX?","¿Qué incluye el pack?","Quiero una maqueta de cortesía","Descuento EASYX","¿Cuánto tarda?","Enséñame ejemplos"],
+ link:{ex:"Ver ejemplo →",wa:"WhatsApp →",buy:"Comprar →",other:"Abrir →"},
+ foot:'Rubi es un gato con IA de <a href="https://easylandx.github.io/app/ease.html" target="_blank" rel="noopener">EasyLandX</a>. Puede equivocarse: confirma precios y plazos por WhatsApp.',
+ hub:SITE+"/app/hubes.html",buy:"https://buy.stripe.com/28E7sK3I3ad186WcQo0Jq06?prefilled_promo_code=easyx"},
+en:{idle:"Right here",speaking:"Speaking…",thinking:"Thinking…",listening:"Listening…",
+ caption:"I’m Rubi, the EasyLandX cat. I’ll show you how to get your website and app, with examples from your field.",
+ ph:"Write to Rubi…",send:"Send",vOn:"🔊 Voice on",vOff:"🔈 Turn voice on",hush:"⏹ Stop",replay:"↻ Replay",
+ welcome:"Meow! I’m Rubi, EasyLandX’s orange cat. We build your web page and your app together, made to measure. Tell me, what does your business do?",
+ err:"Oops, I can’t connect right now. You can message us on WhatsApp and we’ll help you right away.",
+ waText:"Hi! I'd like to get a courtesy sample for my business.",
+ ctaSample:"💬 Get a courtesy sample",ctaEx:"👀 See examples",ctaOffer:"🔥 Offer: web + app",ctaBuy:"🛒 Buy with 50% off (EASYX)",
+ qs:["What does EasyLandX do?","What’s in the pack?","I want a courtesy sample","EASYX discount","How long does it take?","Show me examples"],
+ link:{ex:"See example →",wa:"WhatsApp →",buy:"Buy →",other:"Open →"},
+ foot:'Rubi is an AI cat by <a href="https://easylandx.github.io/app/" target="_blank" rel="noopener">EasyLandX</a>. It can make mistakes: confirm prices and timing on WhatsApp.',
+ hub:SITE+"/app/hub.html",buy:"https://buy.stripe.com/14A14m0vRdpdaf42bK0Jq07?prefilled_promo_code=easyx"}
+};
+
+let ui=(new URLSearchParams(location.search).get("lang")||store.get("lang",(navigator.language||"es").slice(0,2)))==="en"?"en":"es";
+const tr=k=>T[ui][k];
+const waUrl=()=>`https://api.whatsapp.com/send/?phone=${WA_NUM}&text=${encodeURIComponent(tr("waText"))}`;
+
+let chatLog=[];try{const a=JSON.parse(store.get("chat","[]"));if(Array.isArray(a))chatLog=a.slice(-30)}catch{}
+const saveChat=()=>store.set("chat",JSON.stringify(chatLog.slice(-30)));
+
+/* ── enlaces permitidos en las respuestas ── */
+const OK_HOSTS=["easylandx.github.io","buy.stripe.com","api.whatsapp.com","wa.me"];
+function splitLinks(text){
+  const links=[];
+  const clean=text.replace(/https?:\/\/[^\s<>()]+/g,u=>{
+    u=u.replace(/[.,;:!?]+$/,"");
+    try{const h=new URL(u).hostname;if(OK_HOSTS.includes(h)&&!links.includes(u))links.push(u)}catch{}
+    return "";
+  }).replace(/[ \t]+\n/g,"\n").replace(/\n{3,}/g,"\n\n").trim();
+  return {clean,links:links.slice(0,2)};
+}
+function linkBtn(u){
+  const l=tr("link");let cls="",label=l.other;
+  if(/whatsapp|wa\.me/.test(u)){cls="wa";label=l.wa}
+  else if(/stripe/.test(u)){label=l.buy}
+  else if(/\/(why|web)\/|hub/.test(u)){label=l.ex}
+  return `<a class="${cls}" href="${esc(u)}" target="_blank" rel="noopener">${label}</a>`;
+}
+const paras=t=>String(t).replace(/\*\*|#+ ?|^\s*[-*] /gm,"").split(/\n{2,}/).filter(Boolean).map(p=>`<p>${esc(p.trim()).replace(/\n/g,"<br>")}</p>`).join("");
+function add(cls,html){const d=document.createElement("div");d.className=cls;d.innerHTML=html;$("log").appendChild(d);$("log").scrollTo({top:$("log").scrollHeight,behavior:"smooth"});return d}
+function addBot(text){const {clean,links}=splitLinks(text);
+  add("bot",paras(clean||text)+(links.length?`<div class="acts">${links.map(linkBtn).join("")}</div>`:""));return clean||text}
+
+/* ── voz ── */
+const synth=window.speechSynthesis;let voiceOn=store.get("voice","1")==="1",lastSpeech="",mouthT=null;
+function setState(s){$("state").textContent=s}
+function mouth(open){const m=$("mouth");m.style.opacity=open?.9:0;m.style.transform=open?`scaleY(${.6+Math.random()*.8})`:"scaleY(1)";$("smile").style.opacity=open?0:1}
+function hush(){try{synth?.cancel()}catch{}clearInterval(mouthT);mouthT=null;mouth(false);document.body.classList.remove("talking");setState(tr("idle"))}
+function speakable(t){return t.replace(/https?:\/\/\S+/g,"").replace(/EasyLandX/g,"Easy Land X").replace(/EASYX/g,"easy x")}
+function say(text){
+  lastSpeech=text;if(!voiceOn||!synth)return;
+  hush();const u=new SpeechSynthesisUtterance(speakable(text));
+  const code=ui==="en"?"en-GB":"es-ES";u.lang=code;
+  const v=synth.getVoices().filter(x=>x.lang.replace("_","-").startsWith(code.slice(0,2)));
+  const pick=v.find(x=>x.lang.replace("_","-")===code)||v[0];if(pick)u.voice=pick;
+  u.rate=1.02;u.pitch=1.12;
+  u.onstart=()=>{document.body.classList.add("talking");setState(tr("speaking"));clearInterval(mouthT);mouthT=setInterval(()=>mouth(true),120)};
+  const end=()=>{clearInterval(mouthT);mouthT=null;mouth(false);document.body.classList.remove("talking");setState(tr("idle"));micResume()};
+  u.onend=end;u.onerror=end;synth.speak(u);
+}
+synth?.addEventListener?.("voiceschanged",()=>{});
+
+/* ── micrófono ── */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null,micOn=false;
+if(!SR)$("mic").hidden=true;
+function micUi(){$("mic").classList.toggle("on",micOn);$("mic").setAttribute("aria-pressed",micOn?"true":"false")}
+function micStop(){micOn=false;if(rec){const r=rec;rec=null;r.onend=null;try{r.abort()}catch{}}micUi();$("q").value="";if(!mouthT)setState(tr("idle"))}
+function micListen(){
+  if(!micOn||rec||busy||synth?.speaking)return;
+  const r=new SR();rec=r;r.lang=ui==="en"?"en-GB":"es-ES";r.interimResults=true;let final="";
+  r.onresult=e=>{const t=[...e.results].map(x=>x[0].transcript).join("");$("q").value=t;if(e.results[e.results.length-1].isFinal)final=t};
+  r.onerror=e=>{if(e.error==="not-allowed"||e.error==="service-not-allowed")micStop()};
+  r.onend=()=>{if(rec!==r)return;rec=null;$("q").value="";if(final.trim()&&!busy)ask(final.trim());else if(micOn)micResume()};
+  try{r.start();setState(tr("listening"))}catch{rec=null}
+}
+const micResume=()=>{if(micOn)setTimeout(micListen,350)};
+$("mic").onclick=()=>{if(micOn){micStop();return}hush();micOn=true;micUi();micListen()};
+
+/* ── conversación ── */
+let busy=false;
+async function ask(text){
+  if(busy||!text.trim())return;
+  text=text.trim().slice(0,500);busy=true;$("send").disabled=true;hush();
+  add("me",esc(text));chatLog.push({r:"user",t:text});saveChat();
+  const wait=add("bot",'<div class="dots"><span></span><span></span><span></span></div>');setState(tr("thinking"));
+  const messages=chatLog.slice(-10).map(m=>({role:m.r==="user"?"user":"assistant",content:m.t}));
+  let reply=null;
+  try{
+    const c=new AbortController(),t=setTimeout(()=>c.abort(),45000);
+    const res=await fetch(API+"/",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({lang:ui,messages}),signal:c.signal});
+    clearTimeout(t);const d=await res.json();
+    reply=d?.choices?.[0]?.message?.content?.trim()||null;
+  }catch{}
+  wait.remove();
+  if(!reply){const e=tr("err");add("bot",paras(e)+`<div class="acts">${linkBtn(waUrl())}</div>`);say(e)}
+  else{chatLog.push({r:"bot",t:reply});saveChat();const shown=addBot(reply);say(shown)}
+  busy=false;$("send").disabled=false;setState(mouthT?tr("speaking"):tr("idle"));if(!micOn)$("q").focus({preventScroll:true});
+}
+$("f").onsubmit=e=>{e.preventDefault();const v=$("q").value;$("q").value="";ask(v)};
+$("qs").onclick=e=>{const b=e.target.closest("button");if(b)ask(b.textContent)};
+$("hush").onclick=hush;
+$("replay").onclick=()=>{if(lastSpeech){const k=voiceOn;voiceOn=true;say(lastSpeech);voiceOn=k}};
+$("vbtn").onclick=()=>{voiceOn=!voiceOn;store.set("voice",voiceOn?"1":"0");if(!voiceOn)hush();paintStatic()};
+$("stage").onclick=()=>{const s=$("stage");s.classList.remove("purr");void s.offsetWidth;s.classList.add("purr")};
+$("stage").onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();$("stage").click()}};
+document.querySelector(".lang").onclick=e=>{const b=e.target.closest("button");if(!b||b.dataset.u===ui)return;
+  ui=b.dataset.u;store.set("lang",ui);hush();micStop();paintStatic();$("log").innerHTML="";chatLog=[];saveChat();start()};
+
+/* ── pintar interfaz ── */
+function paintStatic(){
+  document.documentElement.lang=ui==="en"?"en":"es-ES";
+  $("caption").textContent=tr("caption");$("q").placeholder=tr("ph");$("send").textContent=tr("send");
+  $("vbtn").textContent=voiceOn?tr("vOn"):tr("vOff");$("vbtn").setAttribute("aria-pressed",voiceOn?"true":"false");
+  $("hush").textContent=tr("hush");$("replay").textContent=tr("replay");
+  $("qs").innerHTML=tr("qs").map(q=>`<button type="button">${esc(q)}</button>`).join("");
+  $("cta").innerHTML=`<a class="wa" href="${esc(waUrl())}" target="_blank" rel="noopener">${tr("ctaSample")}</a>`
+   +`<a class="alt" href="${tr("hub")}" target="_blank" rel="noopener">${tr("ctaEx")}</a>`
+   +`<a class="alt" href="${SITE}/app/89.html" target="_blank" rel="noopener">${tr("ctaOffer")}</a>`
+   +`<a class="alt" href="${tr("buy")}" target="_blank" rel="noopener">${tr("ctaBuy")}</a>`;
+  $("waBtn").href=waUrl();$("foot").innerHTML=tr("foot");setState(mouthT?tr("speaking"):tr("idle"));
+  document.querySelectorAll(".lang button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.u===ui?"true":"false"));
+}
+function start(){
+  if(chatLog.length&&$("log").children.length===0){
+    chatLog.forEach(m=>{if(m.r==="user")add("me",esc(m.t));else addBot(m.t)});
+  }
+  if(!$("log").children.length){const w=tr("welcome");addBot(w);chatLog=[{r:"bot",t:w}];saveChat()}
+}
+paintStatic();start();
+</script>
+</body>
+</html>
