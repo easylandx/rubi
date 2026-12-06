@@ -106,6 +106,12 @@ footer a{color:var(--ink)}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-C32H6BV2R3"></script>
+<script>
+window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}
+gtag('js',new Date());gtag('config','G-C32H6BV2R3');
+</script>
 </head>
 <body>
 <header>
@@ -113,7 +119,7 @@ footer a{color:var(--ink)}
   <div class="right">
     <button type="button" id="installBtn" class="install-btn" hidden></button>
     <div class="lang" role="group" aria-label="Idioma / Language"><button type="button" data-u="es">ES</button><button type="button" data-u="en">EN</button></div>
-    <a class="round" id="waBtn" target="_blank" rel="noopener" aria-label="WhatsApp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.6-1.2A9 9 0 1 0 12 3z"/><path d="M9 8.5c.2 2.6 2.8 5.2 6 6l1.2-1.4-1.9-1-.9.8c-1-.4-1.9-1.3-2.3-2.3l.8-.9-1-1.9z" fill="currentColor" stroke="none"/></svg></a>
+    <a class="round" id="waBtn" target="_blank" rel="noopener" aria-label="WhatsApp" data-ev="wa" data-loc="rubi_header"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.6-1.2A9 9 0 1 0 12 3z"/><path d="M9 8.5c.2 2.6 2.8 5.2 6 6l1.2-1.4-1.9-1-.9.8c-1-.4-1.9-1.3-2.3-2.3l.8-.9-1-1.9z" fill="currentColor" stroke="none"/></svg></a>
   </div>
 </header>
 <main>
@@ -173,9 +179,152 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const store={get(k,d){try{return localStorage.getItem("rubi-"+k)??d}catch{return d}},set(k,v){try{localStorage.setItem("rubi-"+k,v)}catch{}}};
 
+/* ── catálogo de ejemplos (hubes.html + hub.html): el enlace lo elige la app, nunca la IA ──
+   id|categoría|nombre ES|nombre EN|ruta ES|ruta EN|palabras clave ES|palabras clave EN
+   Las palabras clave son raíces sin tildes; gana la coincidencia más larga. */
+const CATALOG_RAW=`
+rural|outdoors|Alojamientos Rurales|Rural Accommodation|why/rural.html|why/rental.html|alojamiento rural,casa rural,casas rurales,turismo rural,agroturismo,hotel,hostal,pension,apartamentos turisticos,alquiler vacacional,airbnb|rural,cottage,farmstay,holiday rental,vacation rental,b&b,bed and breakfast,guesthouse,guest house,hotel,hostel,airbnb
+aventura|outdoors|Turismo de Aventura y Experiencias|Adventure & Outdoor Experiences|why/aventura.html|why/adventure.html|aventura,turismo activo,outdoor,senderismo,kayak,rafting,barranquismo,excursion,rutas guiadas|adventure,outdoor,hiking,kayak,rafting,canyoning,excursion,tour guide
+floristeria|outdoors|Floristerías y Diseñadores Florales|Florists & Floral Designers|web/floristeria.html|why/florists.html|floristeria,florista,flores,ramos,decoracion floral|florist,flower,bouquet,floral
+snow|outdoors|Profesores de Esquí y Snowboard|Ski & Snowboard Instructors|why/snowes.html|why/snow.html|esqui,snowboard,nieve,estacion de esqui|ski,skiing,snowboard,snow
+bees|outdoors|Cursos de Apicultura y Mentores|Beekeeping Courses & Mentors|why/beeses.html|why/bees.html|apicultur,abeja,miel,colmena|beekeep,bee,bees,honey,hive
+garden|outdoors|Jardineros y Diseñadores de Jardines|Gardeners & Garden Designers|why/gardenes.html|why/garden.html|jardiner,jardin,paisajis,cesped,huerto|garden,landscap,lawn
+horse|outdoors|Terapia Equina y Cuidado del Caballo|Equine Therapists & Horse Care|why/horsees.html|why/horse.html|equin,caballo,hipica,equitacion,yeguada|equine,horse,riding stable,stable
+glamp|outdoors|Camping y Glamping|Camping & Glamping|why/glampes.html|why/glamp.html|glamping,camping,campamento,bungalow,caravana|glamping,camping,campsite,campground
+psych|mind|Psicólogos y Consultas|Psychologists & Practices|web/terapeuta.html|web/psychologist.html|psicolog,terapeuta,psicoterap,psiquiatr,terapia de pareja|psycholog,therapist,counsel,psychotherap
+tarot|mind|Astrología y Lectura de Tarot|Astrology & Tarot Readers|why/tarotes.html|why/tarot.html|tarot,astrolog,horoscop,vidente,numerolog|tarot,astrolog,horoscop,psychic,numerolog
+holistic|mind|Terapeutas Holísticos|Holistic Therapists|why/holistices.html|why/holistic.html|holistic,terapias alternativas,naturopat,homeopat,acupuntur,medicina alternativa|holistic,naturopath,alternative medicine,acupunct,homeopath
+meditation|mind|Profesores de Meditación e Instructores de Mindfulness|Meditation Teachers & Mindfulness Coaches|why/meditation.html|why/meditation.html|meditaci,mindfulness,atencion plena|meditat,mindful
+hypnosis|mind|Hipnoterapeutas|Hypnotherapists|why/hypnosises.html|why/hypnosis.html|hipnos,hipnoterap|hypno
+sound|mind|Sonoterapia y Baños de Sonido|Sound Healers & Sound Bath Facilitators|why/soundes.html|why/sound.html|sonoterap,bano de sonido,banos de sonido,cuenco,cuencos tibetanos,gong|sound heal,sound bath,singing bowl,gong
+reiki|mind|Practicantes de Reiki y Sanadores Energéticos|Reiki Practitioners & Energy Healers|why/reikies.html|why/reiki.html|reiki,sanador,energetic|reiki,energy heal
+emergency|prep|Consultores de Preparación ante Emergencias|Emergency Preparedness Consultants|why/emergencyes.html|why/emergency.html|emergencia,catastrofe,desastre,supervivencia|emergency,emergencies,preparedness,disaster,survival
+prepp|prep|Preppers y Coaches de Preparación|Preppers & Preparedness Coaches|why/preppes.html|why/prepp.html|prepper,coach de preparacion|prepper,preparedness coach
+bugout|prep|Especialistas en Mochilas de Emergencia y Bug-Out Bags|Bug-Out / Go-Bag Specialists|why/bugoutes.html|why/bugout.html|bug out,bugout,bug-out,mochila de emergencia,mochilas de emergencia,go bag|bug out,bugout,bug-out,go bag,go-bag
+water|prep|Especialistas en Purificación de Agua y Sistemas de Agua Off-Grid|Water Purification & Off-Grid Water Systems Specialists|why/wateres.html|why/water.html|purificacion de agua,depuracion de agua,depuradora,filtros de agua,sistemas de agua|water purif,water filter,water system
+solar|prep|Energía Solar y Alternativa para Preppers|Solar / Alternative Energy for Preppers|why/solares.html|why/solar.html|solar,fotovoltaic,placas solares,energia alternativa|solar,photovoltaic,panels,alternative energy
+firstaid|prep|Instructores de Primeros Auxilios en Naturaleza y Desastres|Wilderness & Disaster First Aid Instructors|why/firstaides.html|why/firstaid.html|primeros auxilios,socorrismo|first aid,firstaid
+harvest|prep|Expertos en Almacenamiento y Conservación de Alimentos|Food Storage & Long-Term Preservation Experts|why/harvestes.html|why/harvest.html|conserva,almacenamiento de alimentos,conservacion de alimentos,despensa|food storage,preserv,canning,pantry
+sentry|prep|Coaches de Autodefensa y Conciencia Situacional|Self-Defense & Situational Awareness Coaches|why/sentrylinees.html|why/sentryline.html|autodefensa,defensa personal,conciencia situacional,krav maga|self-defense,self defense,situational awareness,martial art
+offgrid|prep|Coaches de Vida Off-Grid y Autosuficiencia|Off-Grid Living & Self-Sufficiency Coaches|why/offgrides.html|why/offgrid.html|off grid,off-grid,offgrid,autosuficien|off grid,off-grid,offgrid,self-suffic
+homestead|prep|Instructores y Coaches de Homesteading|Homesteading Instructors & Coaches|why/homesteadinges.html|why/homesteading.html|homestead,granja,autoabastec|homestead,farm
+permaculture|prep|Instructores de Permacultura y Jardinería Resiliente|Permaculture & Resilient Gardening Instructors|why/permaculturees.html|why/permaculture.html|permacultur,jardineria resiliente|permacultur,resilient garden
+pilates|wellness|Estudios de Pilates|Pilates Studios|why/pilateses.html|why/pilates.html|pilates|pilates
+yoga|wellness|Profesores y Estudios de Yoga|Yoga Teachers & Studios|web/yogaes.html|web/yoga.html|yoga|yoga
+trainer|wellness|Entrenadores Personales y Centros|Personal Trainers & Studios|web/traineres.html|web/trainer.html|entrenador personal,entrenadores personales,gimnasio,crossfit,fitness,entrenamiento,gym|personal trainer,trainer,gym,crossfit,fitness,workout
+nutrition|wellness|Nutricionistas y Dietistas|Nutritionists & Dietitians|why/nutritiones.html|why/nutrition.html|nutricion,dietista,dieta,adelgaz|nutrition,dietitian,diet
+wellness|wellness|Entrenadores de Bienestar y Salud|Wellness & Health Coaches|why/bienestar.html|why/wellness.html|bienestar,coach de salud,coaching de salud,salud y bienestar|wellness,health coach
+art|creative|Artistas y Talleres de Arte|Artists & Art Workshops|web/arte.html|web/art.html|artista,galeria de arte,taller de arte,talleres de arte,escultor,ilustrador,pintura|artist,art studio,art gallery,art workshop,sculptor,illustrator,painting
+ceramics|creative|Artistas Cerámicos y Talleres de Cerámica|Ceramic Artists & Pottery Studios|why/ceramicses.html|why/ceramics.html|ceramic,alfarer,ceramista|ceramic,pottery,potter
+jewelry|creative|Diseñadores y Creadores de Joyas|Jewelry Designers & Makers|why/jewelryes.html|why/jewelry.html|joyeria,joyero,joyas,bisuteria,orfebre|jewel,jewellery
+zerowaste|creative|Creadores de Productos Ecológicos / Zero-Waste|Eco-Friendly / Zero-Waste Product Makers|why/zerowastees.html|why/zerowaste.html|productos ecologicos,jabon,velas,cosmetica natural,sostenible|eco-friendly,eco friendly,soap,candle,natural cosmetic,sustainable
+mural|creative|Muralistas y Artistas Urbanos|Muralists & Street Artists|why/murales.html|why/mural.html|mural,grafiti,arte urbano|mural,graffiti,street art
+photos|creative|Fotógrafos|Photographers|why/photoses.html|why/photos.html|fotograf|photograph
+shop|creative|Boutique de moda|Fashion Boutiques|why/shopes.html|why/shop.html|boutique,tienda de ropa,moda,ropa,complementos|boutique,fashion,clothing,apparel,clothes
+toys|retail|Jugueterías|Toy Stores|why/toyes.html|why/toys.html|jugueteria,juguetes,juguete|toy store,toy shop,toys
+gift|retail|Tiendas de Regalos|Gift Shops|why/giftes.html|why/gift.html|regalos,souvenir,detalles para regalar|gift,souvenir
+book|retail|Librerías|Bookstores|why/bookes.html|why/book.html|libreria,libros|bookstore,bookshop,books
+skate|retail|Tiendas de Skate|Skate Shops|why/skates.html|why/skate.html|skate,patinaje,monopatin|skate
+wool|retail|Mercerías Modernas y Tiendas de Lanas|Modern Yarn & Haberdashery Shops|why/wooles.html|why/wool.html|merceria,lana,lanas,costura,ganchillo,tejer,tricot|yarn,haberdashery,knit,crochet,sewing,wool
+refill|retail|Tiendas Refill y Zero Waste|Refill & Zero Waste Shops|why/refilles.html|why/refill.html|granel,refill,recarga,sin plastico,cero residuos,zero waste,zerowaste|refill,zero waste,zerowaste,bulk store,plastic-free,plastic free
+bub|food|Bar de Bubble Tea y Matcha Bar|Bubble Tea & Matcha Bars|why/bubes.html|why/bub.html|bubble tea,te de burbujas,matcha,boba|bubble tea,matcha,boba
+hair|beauty|Peluquerías y Estilistas|Hair Stylists & Hair Salons|why/haires.html|why/hair.html|peluquer,barber,estilista,corte de pelo,salon de belleza|hair,barber,stylist,hairdress
+nails|beauty|Salones de Uñas y Manicura|Nail Salons & Manicure|why/nailes.html|why/nails.html|unas,manicur,pedicur|nail,nail salon,manicure,pedicure
+lash|beauty|Cejas, Pestañas y Micropigmentación|Lash, Brow & PMU Studios|why/lash.html|why/lashes.html|pestana,ceja,micropigment,microblading|lash,brow,pmu,microblading,eyelash
+beauty|beauty|Esteticistas y Cuidado de la Piel|Estheticians & Skincare Specialists|why/beautyes.html|why/beauty.html|estetic,cosmetic,cuidado de la piel,facial,depilacion,centro de belleza,spa|esthetic,skincare,skin care,facial,beauty,spa,waxing
+tatoo|beauty|Tatuadores y Estudios de Tatuaje|Tattoo Artists & Studios|why/tatooes.html|why/tatoo.html|tatuaj,tatuador,tattoo,piercing|tattoo,piercing
+makeup|beauty|Maquilladores Profesionales|Makeup Artists|web/makeupes.html|web/makeup.html|maquillaj,maquillador,makeup,make-up|makeup,make-up,make up
+cafes|food|Cafeterías de Especialidad y Cafés Independientes|Independent Cafés & Coffee Shops|why/cafeses.html|why/cafes.html|cafeteria,cafe,cafes,brunch|cafe,coffee
+cakes|food|Diseñadores de Tartas y Pastelerías Personalizadas|Cake Designers & Custom Bakeries|why/cakeses.html|why/cakes.html|tarta,pastel,pasteleria,reposteria,postres,cupcake|cake,pastry,cupcake,dessert
+chef|food|Chefs Privados y Catering|Private Chefs & Catering|why/chefes.html|why/chef.html|chef,catering,cocinero|chef,catering,cook
+bakery|food|Panaderías y Alimentación Especializada|Bakeries & Specialty Food|web/gastronomia.html|web/bakeries.html|panaderia,panadero,alimentacion especializada,delicatessen,gourmet,restaurante,gastronom|bakery,bakeries,bread,specialty food,gourmet,deli,restaurant
+chocolat|food|Chocolateros y Maestros Chocolateros|Chocolatier & Chocolate Makers|why/chocolates.html|why/chocolat.html|chocolat,bombon,cacao|chocolat,cocoa,truffle
+cheese|food|Queseros Artesanales|Artisan Cheese Makers|why/cheesees.html|why/cheese.html|queseria,queso,quesero|cheese
+kids|music|Fiestas Infantiles y Negocios de Entretenimiento|Children's Party & Entertainment Businesses|why/kides.html|why/kids.html|fiestas infantiles,cumpleanos,animador infantil,animacion infantil,payaso,hinchable|children's party,kids party,children party,birthday,entertainer,clown,bouncy
+dance|music|Profesores y Academias de Baile|Dance Teachers & Dance Studios|why/danza.html|why/dance.html|baile,danza,salsa,ballet,flamenco,zumba,bachata|dance,ballet,salsa,flamenco,zumba
+booth|music|Servicios de Fotomatón y Fotografía de Eventos|Photo Booth & Event Photography Services|why/boothes.html|why/booth.html|fotomaton,cabina de fotos,fotografia de eventos|photo booth,photobooth,event photo
+piano|music|Profesores de Piano y Academias de Música|Piano Teachers & Private Music Studios|why/pianoes.html|why/piano.html|piano,academia de musica,clases de musica,clases de guitarra,profesor de musica,escuela de musica|piano,music teacher,music school,music lessons,guitar lessons
+music|music|Músicos Independientes y Bandas|Independent Musicians & Bands|why/musices.html|why/music.html|musico,banda,grupo de musica,dj,cantante,orquesta,musica en vivo|musician,band,singer,dj,live music
+magic|music|Magos e Ilusionistas|Magicians & Illusionists|why/magices.html|why/magic.html|mago,ilusionista,magia|magician,illusion,magic
+luthier|music|Luthiers|Luthiers|why/luthieres.html|why/luthier.html|luthier,lutier,guitarra artesanal|luthier,guitar maker,instrument maker
+lawyer|pro|Abogados y Servicios Jurídicos|Lawyers & Legal Services|why/lawyeres.html|why/lawyer.html|abogad,bufete,despacho juridico,servicios juridicos,notari,asesoria legal,asesoria juridica|lawyer,attorney,law firm,legal,solicitor
+linkedin|pro|Consultor de LinkedIn|LinkedIn Consultant|why/linkedines.html|why/linkedin.html|linkedin|linkedin
+leaders|pro|Liderazgo Empresarial y Coaches Ejecutivos|Business Leadership and Executive Coaches|why/leaderses.html|why/leaders.html|coach ejecutivo,liderazgo,coaching,coach,mentor|executive coach,leadership,coach,mentor
+organizers|pro|Organizadores Profesionales y Servicios de Orden|Professional Organizers & Decluttering Services|why/organizerses.html|why/organizers.html|organizador profesional,orden en casa,orden del hogar,ordenar la casa,organizacion del hogar,marie kondo|professional organizer,declutter,home organiz,organizer
+sales|pro|Vendedor profesional inmobiliario independiente|Independent Real Estate Sales Professional|why/ventas.html|why/sales.html|inmobiliaria,inmobiliario,agente inmobiliario,venta de pisos,propiedades|real estate,realtor,estate agent,property,properties
+financial|pro|Asesores Financieros y Planificadores Independientes|Financial Advisors & Independent Planners|why/financiales.html|why/financial.html|asesor financiero,planificador financiero,finanzas,inversion,seguros,gestoria,asesoria fiscal,asesor fiscal,contable,contabilidad|financial advis,financial plan,finance,invest,insurance,accountant,tax
+learn|education|Academias de idiomas y apoyo escolar|Language Schools & Academic Tutoring|why/learnes.html|why/learn.html|idiomas,academia de idiomas,apoyo escolar,clases particulares,profesor particular,refuerzo escolar,ingles,tutor|language school,language academy,language lessons,tutor,tutoring,english classes
+pets|pets|Peluquerías y Salones Caninos|Pet Groomers & Salons|web/mascotas.html|web/pets.html|peluqueria canina,peluqueria de perros,perros,mascotas,gatos,guarderia canina,adiestrador,adiestramiento,paseador|pet groom,dog groom,pets,pet,dogs,dog,cats,dog walker,pet sitter,dog training
+vet|pets|Clínicas veterinarias|Veterinary Clinics|why/vetes.html|why/vet.html|veterinari,clinica veterinaria|veterinar,vet clinic,vets
+reform|home-maintenance|Empresas de reformas|Home Renovation Companies|why/reformes.html|why/reform.html|reforma,construccion,albanil,obras,constructora,pintores|renovation,remodel,construction,builder,contractor,painter
+home|home-maintenance|Interiorismo y home staging|Interior Designers & Home Styling|why/homes.html|why/home.html|interiorismo,interiorista,decorador,decoracion,home staging,diseno de interiores,muebles,carpinteria|interior design,decorator,home staging,furniture,carpent
+wind|home-maintenance|Ventanas, cerramientos y toldos|Windows, Enclosures & Awnings|why/windes.html|why/wind.html|ventana,cerramiento,toldo,persiana,carpinteria de aluminio,mamparas|window,awning,enclosure,shutter
+climate|home-maintenance|Climatización y aire acondicionado|Heating, Cooling & Air Conditioning|why/climatees.html|why/climate.html|climatizacion,aire acondicionado,calefaccion,caldera,aerotermia,refrigeracion|air conditioning,hvac,heating,cooling,boiler
+plumber|home-maintenance|Fontaneros y desatascos|Plumbers & Drain Unblocking|why/plumberes.html|why/plumber.html|fontaner,desatasco,tuberias,fugas,plomero|plumb,drain,pipe
+elect|home-maintenance|Electricistas|Electricians|why/electes.html|why/elect.html|electricista,electricidad,instalacion electrica,instalaciones electricas|electrician,electrical,wiring
+keys|home-maintenance|Cerrajeros 24h|24/7 Locksmiths|why/keyses.html|why/keys.html|cerrajer,cerradura,llaves,apertura de puertas|locksmith,lock,keys
+clean|home-maintenance|Servicios de limpieza|Cleaning Services|why/cleanes.html|why/clean.html|limpieza,limpiador,servicio de limpieza,empresa de limpieza,limpiar,asistenta|cleaning,cleaner,maid,janitor
+mech|local-services|Talleres mecánicos y neumáticos|Auto Repair & Mechanics|why/meches.html|why/mech.html|taller mecanico,taller,mecanico,neumaticos,coche,itv,automocion|auto repair,mechanic,garage,tires,tyres,car repair
+cars|local-services|Car Detailing y limpieza de vehículos|Car Detailing & Valeting|why/carses.html|why/cars.html|car detailing,detailing,lavado de coches,limpieza de vehiculos,lavadero,pulido|car detailing,detailing,car wash,valeting
+moving|local-services|Mudanzas y portes|Moving & Removals|why/movinges.html|why/moving.html|mudanza,portes,transportista,transporte,guardamuebles,furgoneta|moving company,removal,movers,man and van,transport
+dent|local-services|Clínicas dentales|Dental Clinics|why/dentes.html|why/dent.html|dental,dentista,clinica dental,ortodoncia,odontolog|dental,dentist,orthodon
+fisio|local-services|Fisioterapia|Physiotherapy|why/fisioes.html|why/fisio.html|fisioterap,fisio,osteopat,quiropract,rehabilitacion|physiotherap,physio,osteopath,chiropract,rehab
+podo|local-services|Podología|Podiatry|why/podoes.html|why/podo.html|podolog,pies,quiropodia|podiatr,podolog,foot care,chiropod
+optic|local-services|Ópticas y centros auditivos|Opticians & Hearing Centres|why/optic.html|why/optices.html|optica,optico,gafas,audiolog,audifonos,centro auditivo,lentillas,optometr|optician,optic,glasses,eyewear,hearing,audiolog,optometr
+escape|leisure|Escape Rooms|Escape Rooms|app/hubes.html|app/hub.html|escape room,sala de escape|escape room
+ludo|leisure|Ludotecas|Play Centres|app/hubes.html|app/hub.html|ludoteca|play centre,play center,indoor playground
+bolera|leisure|Boleras|Bowling Alleys|app/hubes.html|app/hub.html|bolera,bolos|bowling
+karting|leisure|Karting|Karting|app/hubes.html|app/hub.html|karting,kart,karts|karting,go kart,go-kart
+boardgames|leisure|Juegos de Mesa|Board Game Cafés|app/hubes.html|app/hub.html|juegos de mesa,tienda de juegos,cafe de juegos|board game
+climbing|leisure|Rocódromos|Climbing Gyms|app/hubes.html|app/hub.html|rocodromo,escalada|climbing gym,climbing,bouldering
+`;
+const norm=s=>String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[’‘]/g,"'").replace(/\s+/g," ").trim();
+const CATALOG=CATALOG_RAW.trim().split("\n").map(l=>{const f=l.split("|");
+  return{id:f[0],cat:f[1],name:{es:f[2],en:f[3]},path:{es:f[4],en:f[5]},hubOnly:f[4].startsWith("app/"),
+    kw:(f[6]+","+f[7]).split(",").map(norm).filter(Boolean)}});
+function scoreBiz(t,b){let best=0;
+  for(const k of b.kw){const n=k.length;if(n<=best)continue;let i=t.indexOf(k);
+    while(i!==-1){const pre=i===0?" ":t[i-1],post=t[i+n]||" ";
+      if(!/[a-z0-9]/.test(pre)&&(n>3||!/[a-z0-9]/.test(post))){best=n;break}
+      i=t.indexOf(k,i+1)}}
+  return best}
+function findBiz(text){const t=norm(text);let best=null,s=0;
+  for(const b of CATALOG){const v=scoreBiz(t,b);if(v>s){s=v;best=b}}return best}
+const WANTS_EX=/ejemplo|ensen|muestr|example|show me|sample|demo|catalogo|portfolio/;
+function bizButtons(biz){
+  const b=typeof biz==="string"?(biz==="_hub"?{hub:true}:CATALOG.find(x=>x.id===biz)):biz;
+  if(!b)return"";
+  if(b.hub)return `<a href="${esc(tr("hub"))}" target="_blank" rel="noopener" data-ev="hub" data-loc="rubi_chat">${tr("exAll")}</a>`;
+  const name=b.name[ui],path=b.path[ui],url=SITE+"/"+path;
+  const d=`data-id="${esc(b.id)}" data-path="${esc(path)}" data-name="${esc(name)}" data-cat="${esc(b.cat)}" data-loc="rubi_chat"`;
+  const ex=`<a href="${esc(url)}" target="_blank" rel="noopener" data-ev="example" ${d}>${b.hubOnly?tr("exAll"):tr("exOpen")+": "+esc(name)}</a>`;
+  const msg=tr("wantTxt")+name+(b.hubOnly?"":"\n"+url);
+  const want=`<a class="wa" href="${esc(waLead(msg))}" target="_blank" rel="noopener" data-ev="lead" ${d}>${tr("want")}</a>`;
+  return ex+want}
+
+/* contexto para la IA: qué botón va a ver la persona (así no dice "no tengo ejemplo") */
+function ctxFor(b){if(!b)return{mode:"none"};if(b.hub||b.hubOnly)return{mode:"catalog"};return{mode:"example",example:b.name[ui]}}
+
+/* ── medición (Google Analytics 4): qué sectores llegan a WhatsApp ── */
+function track(name,p){try{if(!window.gtag)return;p=Object.assign({lang:ui,transport_type:"beacon"},p||{});gtag("event",name,p)}catch{}}
+function onTrackClick(e){
+  if(e.type==="auxclick"&&e.button!==1)return;
+  const a=e.target.closest&&e.target.closest("a[data-ev]");if(!a)return;
+  const d=a.dataset,p={cta_location:d.loc||"rubi"};
+  if(d.id){p.business_id=d.id;p.example_id=d.path;p.example_name=(d.name||"").slice(0,100);p.business_category=d.cat}
+  if(d.ev==="example")track("example_click",p);
+  else if(d.ev==="lead"||d.ev==="wa"){p.cta_text=a.textContent.replace(/\s+/g," ").trim().slice(0,60);
+    track("whatsapp_click",p);track("generate_lead",Object.assign({method:"whatsapp"},p))}
+  else if(d.ev==="hub")track("cta_click",Object.assign({cta_name:"examples_hub"},p));
+  else if(d.ev==="cta")track("cta_click",Object.assign({cta_name:d.cta||"cta"},p));
+}
+document.addEventListener("click",onTrackClick,true);
+document.addEventListener("auxclick",onTrackClick,true);
+
 const T={
 es:{idle:"Aquí contigo",speaking:"Hablando…",thinking:"Pensando…",listening:"Te escucho…",
  caption:"Soy Rubi, el gato de EasyLandX. Te cuento cómo conseguir tu web y tu app y te enseño ejemplos de tu sector.",
+ want:"💬 Lo quiero así",wantTxt:"¡Hola! Me gustaría una Web & Apps como esta: ",exOpen:"👀 Ver ejemplo",exAll:"👀 Ver todos los ejemplos",
  ph:"Escríbele a Rubi…",send:"Enviar",vOn:"🔊 Voz activada",vOff:"🔈 Activar voz",pause:"⏸ Pausa",resume:"▶ Seguir",paused:"En pausa",replay:"↻ Repetir",
  welcome:"¡Miau! Soy Rubi, el gato naranja de EasyLandX. Hacemos tu página web y tu app a medida, juntas. Cuéntame, ¿a qué se dedica tu negocio?",
  err:"Vaya, no consigo conectar ahora mismo. Puedes escribirnos por WhatsApp y te atendemos enseguida.",
@@ -188,6 +337,7 @@ es:{idle:"Aquí contigo",speaking:"Hablando…",thinking:"Pensando…",listening
  hub:SITE+"/app/hubes.html",buy:"https://buy.stripe.com/28E7sK3I3ad186WcQo0Jq06?prefilled_promo_code=easyx"},
 en:{idle:"Right here",speaking:"Speaking…",thinking:"Thinking…",listening:"Listening…",
  caption:"I’m Rubi, the EasyLandX cat. I’ll show you how to get your website and app, with examples from your field.",
+ want:"💬 I want it like this",wantTxt:"Hi! I'd like a Web & Apps like this: ",exOpen:"👀 See example",exAll:"👀 See all examples",
  ph:"Write to Rubi…",send:"Send",vOn:"🔊 Voice on",vOff:"🔈 Turn voice on",pause:"⏸ Pause",resume:"▶ Resume",paused:"Paused",replay:"↻ Replay",
  welcome:"Meow! I’m Rubi, EasyLandX’s orange cat. We build your web page and your app together, made to measure. Tell me, what does your business do?",
  err:"Oops, I can’t connect right now. You can message us on WhatsApp and we’ll help you right away.",
@@ -202,7 +352,9 @@ en:{idle:"Right here",speaking:"Speaking…",thinking:"Thinking…",listening:"L
 
 let ui=(new URLSearchParams(location.search).get("lang")||store.get("lang",(navigator.language||"es").slice(0,2)))==="en"?"en":"es";
 const tr=k=>T[ui][k];
-const waUrl=()=>`https://api.whatsapp.com/send/?phone=${WA_NUM}&text=${encodeURIComponent(tr("waText"))}`;
+/* WhatsApp directo y sin pasos extra: móvil -> wa.me, ordenador -> WhatsApp Web */
+function waLead(text){return (isMobile()?"https://wa.me/"+WA_NUM+"?":"https://web.whatsapp.com/send?phone="+WA_NUM+"&")+"text="+encodeURIComponent(text)}
+const waUrl=()=>waLead(tr("waText"));
 
 let chatLog=[];try{const a=JSON.parse(store.get("chat","[]"));if(Array.isArray(a))chatLog=a.slice(-30)}catch{}
 const saveChat=()=>store.set("chat",JSON.stringify(chatLog.slice(-30)));
@@ -213,25 +365,27 @@ function splitLinks(text){
   const links=[];
   const clean=text.replace(/https?:\/\/[^\s<>()]+/g,u=>{
     u=u.replace(/[.,;:!?]+$/,"");
-    try{const h=new URL(u).hostname;if(OK_HOSTS.includes(h)&&!links.includes(u))links.push(u)}catch{}
+    /* los enlaces de ejemplos los pone la app (catálogo), nunca la IA: se descartan */
+    try{const x=new URL(u);if(OK_HOSTS.includes(x.hostname)&&!/\/(why|web)\/|\/app\/hub/.test(x.pathname)&&!links.includes(u))links.push(u)}catch{}
     return "";
   }).replace(/[ \t]+\n/g,"\n").replace(/\n{3,}/g,"\n\n").trim();
   return {clean,links:links.slice(0,2)};
 }
 function linkBtn(u){
   const l=tr("link");let cls="",label=l.other;
-  if(/whatsapp|wa\.me/.test(u)){cls="wa";label=l.wa}
-  else if(/stripe/.test(u)){label=l.buy}
+  let ev="";
+  if(/whatsapp|wa\.me/.test(u)){cls="wa";label=l.wa;ev=' data-ev="wa" data-loc="rubi_chat"'}
+  else if(/stripe/.test(u)){label=l.buy;ev=' data-ev="cta" data-cta="buy" data-loc="rubi_chat"'}
   else if(/\/(why|web)\/|hub/.test(u)){label=l.ex}
-  return `<a class="${cls}" href="${esc(u)}" target="_blank" rel="noopener">${label}</a>`;
+  return `<a class="${cls}" href="${esc(u)}" target="_blank" rel="noopener"${ev}>${label}</a>`;
 }
 const paras=t=>String(t).replace(/\*\*|#+ ?|^\s*[-*] /gm,"").split(/\n{2,}/).filter(Boolean).map(p=>`<p>${esc(p.trim()).replace(/\n/g,"<br>")}</p>`).join("");
 function add(cls,html){const d=document.createElement("div");d.className=cls;d.innerHTML=html;$("log").appendChild(d);$("log").scrollTo({top:$("log").scrollHeight,behavior:"smooth"});return d}
 const WA_ICO='<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.6-1.2A9 9 0 1 0 12 3z"/><path d="M9 8.5c0 3.5 3 6.5 6.5 6.5"/></svg>';
 const isMobile=()=>/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
 function sendWA(text){const mob=isMobile();const url=(mob?"whatsapp://send?text=":"https://web.whatsapp.com/send?text=")+encodeURIComponent(text);if(mob)location.href=url;else window.open(url,"_blank","noopener")}
-function addBot(text){const {clean,links}=splitLinks(text),shown=clean||text;
-  const d=add("bot",paras(shown)+`<div class="acts"><button type="button" class="mini wa" data-share>${WA_ICO}${tr("share")}</button>${links.map(linkBtn).join("")}</div>`);
+function addBot(text,biz){const {clean,links}=splitLinks(text),shown=clean||text;
+  const d=add("bot",paras(shown)+`<div class="acts"><button type="button" class="mini wa" data-share>${WA_ICO}${tr("share")}</button>${bizButtons(biz)}${links.map(linkBtn).join("")}</div>`);
   d.dataset.txt=shown;return shown}
 $("log").onclick=e=>{const b=e.target.closest("[data-share]");if(!b)return;const bub=b.closest(".bot");sendWA(tr("shareTxt")+"\n"+APP_URL+"\n\n"+(bub.dataset.txt||bub.innerText).trim())};
 
@@ -278,18 +432,23 @@ async function ask(text){
   if(busy||!text.trim())return;
   text=text.trim().slice(0,500);busy=true;$("send").disabled=true;hush();
   add("me",esc(text));chatLog.push({r:"user",t:text});saveChat();
+  /* la app decide qué ejemplo enseñar con sus propias reglas */
+  let biz=findBiz(text);
+  if(biz)store.set("biz",biz.id);
+  else if(WANTS_EX.test(norm(text)))biz=CATALOG.find(b=>b.id===store.get("biz",""))||{hub:true};
   const wait=add("bot",'<div class="dots"><span></span><span></span><span></span></div>');setState(tr("thinking"));
   const messages=chatLog.slice(-10).map(m=>({role:m.r==="user"?"user":"assistant",content:m.t}));
   let reply=null;
   try{
     const c=new AbortController(),t=setTimeout(()=>c.abort(),45000);
-    const res=await fetch(API+"/",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({lang:ui,messages}),signal:c.signal});
+    const res=await fetch(API+"/",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({lang:ui,messages,ctx:ctxFor(biz)}),signal:c.signal});
     clearTimeout(t);const d=await res.json();
     reply=d?.choices?.[0]?.message?.content?.trim()||null;
   }catch{}
   wait.remove();
   if(!reply){const e=tr("err");add("bot",paras(e)+`<div class="acts">${linkBtn(waUrl())}</div>`);say(e)}
-  else{chatLog.push({r:"bot",t:reply});saveChat();const shown=addBot(reply);say(shown)}
+  else{if(!biz&&/catalog/.test(norm(reply)))biz={hub:true};
+    chatLog.push({r:"bot",t:reply,b:biz?(biz.hub?"_hub":biz.id):""});saveChat();const shown=addBot(reply,biz);say(shown)}
   busy=false;$("send").disabled=false;setState(mouthT?tr("speaking"):tr("idle"));if(!micOn)$("q").focus({preventScroll:true});
 }
 $("f").onsubmit=e=>{e.preventDefault();const v=$("q").value;$("q").value="";ask(v)};
@@ -305,7 +464,7 @@ $("vbtn").onclick=()=>{voiceOn=!voiceOn;store.set("voice",voiceOn?"1":"0");if(!v
 $("stage").onclick=()=>{const s=$("stage");s.classList.remove("purr");void s.offsetWidth;s.classList.add("purr")};
 $("stage").onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();$("stage").click()}};
 document.querySelector(".lang").onclick=e=>{const b=e.target.closest("button");if(!b||b.dataset.u===ui)return;
-  ui=b.dataset.u;store.set("lang",ui);hush();micStop();paintStatic();$("log").innerHTML="";chatLog=[];saveChat();start()};
+  ui=b.dataset.u;store.set("lang",ui);store.set("biz","");hush();micStop();paintStatic();$("log").innerHTML="";chatLog=[];saveChat();start()};
 
 /* ── pintar interfaz ── */
 function paintStatic(){
@@ -314,16 +473,16 @@ function paintStatic(){
   $("vbtn").textContent=voiceOn?tr("vOn"):tr("vOff");$("vbtn").setAttribute("aria-pressed",voiceOn?"true":"false");
   pauseLabel();$("replay").textContent=tr("replay");
   $("qs").innerHTML=tr("qs").map(q=>`<button type="button">${esc(q)}</button>`).join("");
-  $("cta").innerHTML=`<a class="wa" href="${esc(waUrl())}" target="_blank" rel="noopener">${tr("ctaSample")}</a>`
-   +`<a class="alt" href="${tr("hub")}" target="_blank" rel="noopener">${tr("ctaEx")}</a>`
-   +`<a class="alt" href="${SITE}/app/89.html" target="_blank" rel="noopener">${tr("ctaOffer")}</a>`
-   +`<a class="alt" href="${tr("buy")}" target="_blank" rel="noopener">${tr("ctaBuy")}</a>`;
+  $("cta").innerHTML=`<a class="wa" href="${esc(waUrl())}" target="_blank" rel="noopener" data-ev="wa" data-loc="rubi_panel">${tr("ctaSample")}</a>`
+   +`<a class="alt" href="${tr("hub")}" target="_blank" rel="noopener" data-ev="hub" data-loc="rubi_panel">${tr("ctaEx")}</a>`
+   +`<a class="alt" href="${SITE}/app/89.html" target="_blank" rel="noopener" data-ev="cta" data-cta="offer" data-loc="rubi_panel">${tr("ctaOffer")}</a>`
+   +`<a class="alt" href="${tr("buy")}" target="_blank" rel="noopener" data-ev="cta" data-cta="buy" data-loc="rubi_panel">${tr("ctaBuy")}</a>`;
   $("waBtn").href=waUrl();$("installBtn").textContent=tr("install");$("iosHintText").innerHTML=tr("ios");$("foot").innerHTML=tr("foot");setState(mouthT?tr("speaking"):tr("idle"));
   document.querySelectorAll(".lang button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.u===ui?"true":"false"));
 }
 function start(){
   if(chatLog.length&&$("log").children.length===0){
-    chatLog.forEach(m=>{if(m.r==="user")add("me",esc(m.t));else addBot(m.t)});
+    chatLog.forEach(m=>{if(m.r==="user")add("me",esc(m.t));else addBot(m.t,m.b)});
   }
   if(!$("log").children.length){const w=tr("welcome");addBot(w);chatLog=[{r:"bot",t:w}];saveChat()}
 }
