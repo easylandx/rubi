@@ -415,7 +415,7 @@ function hush(){paused=false;pauseLabel();try{synth?.cancel()}catch{}clearInterv
 function speakable(t){return t.replace(/https?:\/\/\S+/g,"").replace(/EasyLandX/g,"Easy Land X").replace(/EASYX/g,"easy x")}
 function say(text){
   lastSpeech=text;if(!voiceOn||!synth)return;
-  hush();const u=new SpeechSynthesisUtterance(speakable(text));
+  hush();micDrop();micHold=Date.now()+1500;const u=new SpeechSynthesisUtterance(speakable(text));
   const code=ui==="en"?"en-GB":"es-ES";u.lang=code;
   const v=synth.getVoices().filter(x=>x.lang.replace("_","-").startsWith(code.slice(0,2)));
   const pick=v.find(x=>x.lang.replace("_","-")===code)||v[0];if(pick)u.voice=pick;
@@ -427,20 +427,68 @@ function say(text){
 synth?.addEventListener?.("voiceschanged",()=>{});
 
 /* ── micrófono ── */
-const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null,micOn=false;
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let rec=null,micOn=false,micWatch=null,micLive=false,micBuf="",micSendT=null,micFails=0,micShown=false,micHold=0;
+const MIC_DELAY=1200; /* ms de pausa tras lo último que dices antes de enviar */
 if(!SR)$("mic").hidden=true;
 function micUi(){$("mic").classList.toggle("on",micOn);$("mic").setAttribute("aria-pressed",micOn?"true":"false")}
-function micStop(){micOn=false;if(rec){const r=rec;rec=null;r.onend=null;try{r.abort()}catch{}}micUi();$("q").value="";if(!mouthT)setState(tr("idle"))}
-function micListen(){
-  if(!micOn||rec||busy||synth?.speaking)return;
-  const r=new SR();rec=r;r.lang=ui==="en"?"en-GB":"es-ES";r.interimResults=true;let final="";
-  r.onresult=e=>{const t=[...e.results].map(x=>x[0].transcript).join("");$("q").value=t;if(e.results[e.results.length-1].isFinal)final=t};
-  r.onerror=e=>{if(e.error==="not-allowed"||e.error==="service-not-allowed")micStop()};
-  r.onend=()=>{if(rec!==r)return;rec=null;$("q").value="";if(final.trim()&&!busy)ask(final.trim());else if(micOn)micResume()};
-  try{r.start();setState(tr("listening"))}catch{rec=null}
+/* mientras Rubi habla o piensa no escuchamos, para que no se oiga a sí misma */
+const micBusy=()=>busy||paused||synth?.speaking||synth?.pending||mouthT||Date.now()<micHold;
+const micShow=tmp=>{micShown=true;$("q").value=(micBuf+" "+(tmp||"")).trim().slice(0,300)};
+function micFlush(){
+  clearTimeout(micSendT);micSendT=null;
+  const t=micBuf.trim();micBuf="";
+  if(!t)return;
+  micShown=false;
+  if(busy){$("q").value=t;return}
+  $("q").value="";ask(t);
 }
-const micResume=()=>{if(micOn)setTimeout(micListen,350)};
-$("mic").onclick=()=>{if(micOn){micStop();return}hush();micOn=true;micUi();micListen()};
+function micDrop(){const r=rec;rec=null;micLive=false;if(r){r.onend=null;try{r.abort()}catch{}}}
+function micStop(){
+  micOn=false;clearInterval(micWatch);micWatch=null;micDrop();
+  clearTimeout(micSendT);micSendT=null;
+  /* al parar a mano, lo que quedaba pendiente se deja en la caja para editarlo o enviarlo */
+  $("q").value=micBuf?micBuf.trim().slice(0,300):"";micBuf="";micShown=false;
+  micUi();if(!mouthT)setState(tr("idle"));
+}
+/* escucha manos libres: acumula lo que dices aunque hagas pausas y envía solo tras ~1,2 s de silencio; sigue escuchando */
+function micStart(){
+  if(!SR||!micOn||micLive||micBusy())return;
+  const r=new SR();rec=r;micLive=true;
+  r.lang=ui==="en"?"en-GB":"es-ES";r.interimResults=true;r.continuous=false;r.maxAlternatives=1;
+  r.onresult=e=>{
+    if(rec!==r)return;
+    let fin="",tmp="";
+    for(let i=e.resultIndex;i<e.results.length;i++){const x=e.results[i];if(x.isFinal)fin+=x[0].transcript;else tmp+=x[0].transcript}
+    if(fin&&fin.trim()){micFails=0;micBuf=(micBuf+" "+fin.trim()).trim();micShow()}
+    else if(tmp)micShow(tmp);
+    /* cada vez que oímos algo se reinicia la cuenta atrás; cuando hay silencio, se envía */
+    if(micBuf){clearTimeout(micSendT);micSendT=setTimeout(micFlush,tmp&&!fin?MIC_DELAY+1500:MIC_DELAY)}
+  };
+  r.onerror=e=>{
+    if(rec!==r)return;
+    micLive=false;
+    if(e.error==="not-allowed"||e.error==="service-not-allowed")micStop();
+    else if(e.error!=="no-speech"&&e.error!=="aborted"&&++micFails>=3)micStop();
+  };
+  r.onend=()=>{
+    if(rec!==r)return;
+    rec=null;micLive=false;
+    if(micShown)micShow(); /* una frase a medias que no llegó a cerrarse se descarta; lo ya confirmado se conserva */
+  };
+  try{r.start();setState(tr("listening"))}catch{rec=null;micLive=false}
+}
+const micResume=()=>{micHold=Date.now()+400};
+$("mic").onclick=()=>{
+  if(micOn){micStop();return}
+  hush();micOn=true;micFails=0;micBuf="";micUi();micStart();
+  clearInterval(micWatch);
+  micWatch=setInterval(()=>{
+    if(!micOn)return;
+    if(micBusy()){if(micLive)micDrop()}
+    else if(!micLive)micStart();
+  },400);
+};
 
 /* ── conversación ── */
 let busy=false;
@@ -480,7 +528,7 @@ $("vbtn").onclick=()=>{voiceOn=!voiceOn;store.set("voice",voiceOn?"1":"0");if(!v
 $("stage").onclick=()=>{const s=$("stage");s.classList.remove("purr");void s.offsetWidth;s.classList.add("purr")};
 $("stage").onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();$("stage").click()}};
 document.querySelector(".lang").onclick=e=>{const b=e.target.closest("button");if(!b||b.dataset.u===ui)return;
-  ui=b.dataset.u;store.set("lang",ui);store.set("biz","");hush();micStop();paintStatic();$("log").innerHTML="";chatLog=[];saveChat();start()};
+  ui=b.dataset.u;store.set("lang",ui);store.set("biz","");hush();micStop();$("q").value="";paintStatic();$("log").innerHTML="";chatLog=[];saveChat();start()};
 
 /* ── pintar interfaz ── */
 function paintStatic(){
