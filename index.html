@@ -334,7 +334,7 @@ document.addEventListener("auxclick",onTrackClick,true);
 const T={
 es:{idle:"Aquí contigo",speaking:"Hablando…",thinking:"Pensando…",listening:"Te escucho…",
  caption:"Soy Rubi, el gato de EasyLandX. Te cuento cómo conseguir tu web y tu app y te enseño ejemplos de tu sector.",
- want:"💬 Lo quiero así",wantTxt:"¡Hola! Me gustaría una Web & Apps como esta: ",exOpen:"👀 Ver ejemplo",exAll:"👀 Ver todos los ejemplos",
+ sample:"💬 Maqueta de cortesía", want:"💬 Lo quiero así",wantTxt:"¡Hola! Me gustaría una Web & Apps como esta: ",exOpen:"👀 Ver ejemplo",exAll:"👀 Ver todos los ejemplos",
  ph:"Escríbele a Rubi…",send:"Enviar",vOn:"🔊 Voz activada",vOff:"🔈 Activar voz",pause:"⏸ Pausa",resume:"▶ Seguir",paused:"En pausa",replay:"↻ Repetir",
  welcome:"¡Miau! Soy Rubi, el gato naranja de EasyLandX. Hacemos tu página web y tu app a medida, juntas. Cuéntame, ¿a qué se dedica tu negocio?",
  err:"Vaya, no consigo conectar ahora mismo. Puedes escribirnos por WhatsApp y te atendemos enseguida.",
@@ -347,7 +347,7 @@ es:{idle:"Aquí contigo",speaking:"Hablando…",thinking:"Pensando…",listening
  hub:SITE+"/app/hubes.html",buy:"https://buy.stripe.com/28E7sK3I3ad186WcQo0Jq06?prefilled_promo_code=easyx"},
 en:{idle:"Right here",speaking:"Speaking…",thinking:"Thinking…",listening:"Listening…",
  caption:"I’m Rubi, the EasyLandX cat. I’ll show you how to get your website and app, with examples from your field.",
- want:"💬 I want it like this",wantTxt:"Hi! I'd like a Web & Apps like this: ",exOpen:"👀 See example",exAll:"👀 See all examples",
+ sample:"💬 Courtesy sample", want:"💬 I want it like this",wantTxt:"Hi! I'd like a Web & Apps like this: ",exOpen:"👀 See example",exAll:"👀 See all examples",
  ph:"Write to Rubi…",send:"Send",vOn:"🔊 Voice on",vOff:"🔈 Turn voice on",pause:"⏸ Pause",resume:"▶ Resume",paused:"Paused",replay:"↻ Replay",
  welcome:"Meow! I’m Rubi, EasyLandX’s orange cat. We build your web page and your app together, made to measure. Tell me, what does your business do?",
  err:"Oops, I can’t connect right now. You can message us on WhatsApp and we’ll help you right away.",
@@ -394,8 +394,14 @@ function add(cls,html){const d=document.createElement("div");d.className=cls;d.i
 const WA_ICO='<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.6-1.2A9 9 0 1 0 12 3z"/><path d="M9 8.5c0 3.5 3 6.5 6.5 6.5"/></svg>';
 const isMobile=()=>/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
 function sendWA(text){const mob=isMobile();const url=(mob?"whatsapp://send?text=":"https://web.whatsapp.com/send?text=")+encodeURIComponent(text);if(mob)location.href=url;else window.open(url,"_blank","noopener")}
+/* botones fijos en todos los mensajes de Rubi: ver todos los ejemplos + maqueta de cortesía */
+function stdButtons(have){
+  const hub=have.includes(tr("exAll"))?"":`<a href="${esc(tr("hub"))}" target="_blank" rel="noopener" data-ev="hub" data-loc="rubi_chat">${tr("exAll")}</a>`;
+  const sample=`<a class="wa" href="${esc(waUrl())}" target="_blank" rel="noopener" data-ev="wa" data-loc="rubi_chat">${tr("sample")}</a>`;
+  return hub+sample}
 function addBot(text,biz){const {clean,links}=splitLinks(text),shown=clean||text;
-  const d=add("bot",paras(shown)+`<div class="acts"><button type="button" class="mini wa" data-share>${WA_ICO}${tr("share")}</button>${bizButtons(biz)}${links.map(linkBtn).join("")}</div>`);
+  const bb=bizButtons(biz),others=links.filter(u=>!/whatsapp|wa\.me/.test(u));
+  const d=add("bot",paras(shown)+`<div class="acts"><button type="button" class="mini wa" data-share>${WA_ICO}${tr("share")}</button>${bb}${stdButtons(bb)}${others.map(linkBtn).join("")}</div>`);
   d.dataset.txt=shown;return shown}
 $("log").onclick=e=>{const b=e.target.closest("[data-share]");if(!b)return;const bub=b.closest(".bot");sendWA(tr("shareTxt")+"\n"+APP_URL+"\n\n"+(bub.dataset.txt||bub.innerText).trim())};
 
@@ -456,7 +462,7 @@ async function ask(text){
     reply=d?.choices?.[0]?.message?.content?.trim()||null;
   }catch{}
   wait.remove();
-  if(!reply){const e=tr("err");add("bot",paras(e)+`<div class="acts">${linkBtn(waUrl())}</div>`);say(e)}
+  if(!reply){const e=tr("err");add("bot",paras(e)+`<div class="acts">${stdButtons("")}</div>`);say(e)}
   else{if(!biz&&/catalog/.test(norm(reply)))biz={hub:true};
     chatLog.push({r:"bot",t:reply,b:biz?(biz.hub?"_hub":biz.id):""});saveChat();const shown=addBot(reply,biz);say(shown)}
   busy=false;$("send").disabled=false;setState(mouthT?tr("speaking"):tr("idle"));if(!micOn)$("q").focus({preventScroll:true});
