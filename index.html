@@ -184,6 +184,7 @@ gtag('js',new Date());gtag('config','G-C32H6BV2R3');
 "use strict";
 const API="https://rubi.paniaguai.workers.dev"; // Worker de Rubi (rubi-worker.js): cambia por tu URL
 const SITE="https://easylandx.github.io";
+const PK="pk_ELqEz3c7OSMhh1cU"; // App Key pública de Pollinations: solo para conectar la cuenta, nunca como Bearer
 const WA_NUM="34609204298";
 const APP_URL="https://easylandx.github.io/rubi/";
 const $=id=>document.getElementById(id);
@@ -493,25 +494,85 @@ $("mic").onclick=()=>{
 
 /* ── conversación ── */
 let busy=false;
-async function ask(text){
+/* ── Pollinations: cada visitante conecta su propia cuenta (OAuth con PKCE) ── */
+const CONN={
+ es:{need:"Para charlar conmigo con IA, conecta tu cuenta de Pollinations. Mientras tanto puedes ver ejemplos y pedir tu maqueta de cortesía por WhatsApp.",
+  go:"🔗 Conectar Pollinations",off:"Desconectar Pollinations",note:"El uso se descuenta de tu saldo (Pollen). La conexión se guarda en este navegador.",
+  ok:"Prrr. Tu cuenta de Pollinations ya está conectada.",no:"No se ha podido conectar tu cuenta de Pollinations. Inténtalo otra vez.",bye:"Cuenta de Pollinations desconectada de este navegador.",
+  e402:"Tu saldo de Pollinations (Pollen) o el límite que autorizaste se ha agotado. Puedes escribirnos por WhatsApp.",e429:"Demasiados mensajes seguidos. Prueba de nuevo en un momento."},
+ en:{need:"To chat with me using AI, connect your Pollinations account. Meanwhile you can see examples and ask for your courtesy sample on WhatsApp.",
+  go:"🔗 Connect Pollinations",off:"Disconnect Pollinations",note:"Usage comes out of your own balance (Pollen). The connection is saved in this browser.",
+  ok:"Purr. Your Pollinations account is connected.",no:"Your Pollinations account could not be connected. Please try again.",bye:"Pollinations account disconnected from this browser.",
+  e402:"Your Pollinations balance (Pollen), or the limit you approved, has run out. You can message us on WhatsApp.",e429:"Too many messages in a row. Try again in a moment."}
+};
+const REDIRECT=location.origin+location.pathname.replace(/index\.html$/,"");
+const temp={get(){try{return JSON.parse(sessionStorage.getItem("rubi-oauth"))}catch{return null}},set(v){try{v?sessionStorage.setItem("rubi-oauth",JSON.stringify(v)):sessionStorage.removeItem("rubi-oauth")}catch{}}};
+let memKey="",pending="";
+function userKey(){
+  const k=store.get("sk","")||memKey,exp=Number(store.get("sk-exp","0"));
+  if(k&&exp&&Date.now()>exp){dropKey();return ""}
+  return k;
+}
+function saveKey(k,secs){memKey=k;store.set("sk",k);store.set("sk-exp",secs?String(Date.now()+secs*1000):"0");paintStatic()}
+function dropKey(){memKey="";store.set("sk","");store.set("sk-exp","0");paintStatic()}
+const b64url=a=>btoa(String.fromCharCode(...new Uint8Array(a))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+const rand=()=>b64url(crypto.getRandomValues(new Uint8Array(32)));
+async function connect(){
+  try{
+    const verifier=rand(),state=rand();
+    const challenge=b64url(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(verifier)));
+    temp.set({verifier,state,pending});store.set("lang",ui);
+    location.assign("https://enter.pollinations.ai/authorize?"+new URLSearchParams({response_type:"code",client_id:PK,redirect_uri:REDIRECT,state,code_challenge:challenge,code_challenge_method:"S256"}));
+  }catch{add("bot",paras(CONN[ui].no))}
+}
+function askConnect(biz){
+  const c=CONN[ui],bb=bizButtons(biz);
+  const d=add("bot",paras(c.need)+`<div class="acts"><button type="button" class="mini" data-connect>${c.go}</button>${bb}${stdButtons(bb)}</div><p><small>${c.note}</small></p>`);
+  d.querySelector("[data-connect]").onclick=connect;say(c.need);
+}
+/* vuelta desde Pollinations: ?code=…&state=… */
+async function finishConnect(){
+  const qs=new URLSearchParams(location.search),saved=temp.get();
+  if(!saved||qs.get("state")!==saved.state)return;
+  temp.set(null);
+  try{history.replaceState(null,"",location.pathname)}catch{}
+  busy=true;$("send").disabled=true;let ok=false;
+  try{
+    const code=qs.get("code");
+    if(code){
+      const r=await fetch("https://enter.pollinations.ai/api/oauth/token",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},
+        body:new URLSearchParams({grant_type:"authorization_code",code,client_id:PK,redirect_uri:REDIRECT,code_verifier:saved.verifier})});
+      const d=await r.json();
+      if(r.ok&&String(d.access_token||"").startsWith("sk_")){saveKey(d.access_token,d.expires_in);ok=true}
+    }
+  }catch{}
+  busy=false;$("send").disabled=false;
+  add("bot",paras(CONN[ui][ok?"ok":"no"]));
+  if(saved.pending){if(ok)ask(saved.pending,true);else $("q").value=saved.pending}
+}
+
+async function ask(text,resume){
   if(busy||!text.trim())return;
   text=text.trim().slice(0,500);busy=true;$("send").disabled=true;hush();
-  add("me",esc(text));chatLog.push({r:"user",t:text});saveChat();
+  if(!resume){add("me",esc(text));chatLog.push({r:"user",t:text});saveChat()}
   /* la app decide qué ejemplo enseñar con sus propias reglas */
   let biz=findBiz(text);
   if(biz)store.set("biz",biz.id);
   else if(WANTS_EX.test(norm(text)))biz=CATALOG.find(b=>b.id===store.get("biz",""))||{hub:true};
+  const need=()=>{pending=text;askConnect(biz);busy=false;$("send").disabled=false;setState(mouthT?tr("speaking"):tr("idle"))};
+  if(!userKey())return need();
   const wait=add("bot",'<div class="dots"><span></span><span></span><span></span></div>');setState(tr("thinking"));
   const messages=chatLog.slice(-10).map(m=>({role:m.r==="user"?"user":"assistant",content:m.t}));
-  let reply=null;
+  let reply=null,status=0;
   try{
-    const c=new AbortController(),t=setTimeout(()=>c.abort(),45000);
-    const res=await fetch(API+"/",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({lang:ui,messages,ctx:ctxFor(biz)}),signal:c.signal});
-    clearTimeout(t);const d=await res.json();
-    reply=d?.choices?.[0]?.message?.content?.trim()||null;
+    const c=new AbortController(),t=setTimeout(()=>c.abort(),60000);
+    const res=await fetch(API+"/chat",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+userKey()},body:JSON.stringify({lang:ui,messages,context:ctxFor(biz)}),signal:c.signal});
+    clearTimeout(t);status=res.status;const d=await res.json();
+    if(res.ok)reply=String(d.reply||"").trim()||null;
   }catch{}
+  if(status===401){wait.remove();dropKey();return need()}
   wait.remove();
-  if(!reply){const e=tr("err");add("bot",paras(e)+`<div class="acts">${stdButtons("")}</div>`);say(e)}
+  if(!reply){const e=CONN[ui]["e"+status]||tr("err");add("bot",paras(e)+`<div class="acts">${stdButtons("")}</div>`);say(e)}
   else{if(!biz&&/catalog/.test(norm(reply)))biz={hub:true};
     chatLog.push({r:"bot",t:reply,b:biz?(biz.hub?"_hub":biz.id):""});saveChat();const shown=addBot(reply,biz);say(shown)}
   busy=false;$("send").disabled=false;setState(mouthT?tr("speaking"):tr("idle"));if(!micOn)$("q").focus({preventScroll:true});
@@ -542,7 +603,9 @@ function paintStatic(){
    +`<a class="alt" href="${tr("hub")}" target="_blank" rel="noopener" data-ev="hub" data-loc="rubi_panel">${tr("ctaEx")}</a>`
    +`<a class="neon" href="${SITE}/" target="_blank" rel="noopener" data-ev="cta" data-cta="easylandx_home" data-loc="rubi_panel">EasyLandX</a>`
    +`<a class="alt" href="${tr("buy")}" target="_blank" rel="noopener" data-ev="cta" data-cta="buy" data-loc="rubi_panel">${tr("ctaBuy")}</a>`;
-  $("waBtn").href=waUrl();$("installBtn").textContent=tr("install");$("iosHintText").innerHTML=tr("ios");$("foot").innerHTML=tr("foot");setState(mouthT?tr("speaking"):tr("idle"));
+  $("waBtn").href=waUrl();$("installBtn").textContent=tr("install");$("iosHintText").innerHTML=tr("ios");$("foot").innerHTML=tr("foot");
+  if(userKey()){const b=document.createElement("button");b.type="button";b.className="mini";b.textContent=CONN[ui].off;b.style.marginLeft="8px";
+    b.onclick=()=>{dropKey();add("bot",paras(CONN[ui].bye))};$("foot").append(b)}setState(mouthT?tr("speaking"):tr("idle"));
   document.querySelectorAll(".lang button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.u===ui?"true":"false"));
 }
 function start(){
@@ -551,7 +614,7 @@ function start(){
   }
   if(!$("log").children.length){const w=tr("welcome");addBot(w);chatLog=[{r:"bot",t:w}];saveChat()}
 }
-paintStatic();start();
+paintStatic();start();finishConnect();
 
 /* ── PWA ── */
 if("serviceWorker" in navigator){navigator.serviceWorker.register("./rubi-sw.js").catch(()=>{})}
